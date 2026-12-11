@@ -2,7 +2,7 @@ const base=process.env.SITE_URL;
 if(!base)throw new Error('Deployment did not return a URL');
 const page=await fetch(base+'?verify='+Date.now());
 if(!page.ok||!(await page.text()).includes('DEEPFOCUS'))throw new Error('Published page check failed');
-for(const path of ['app.js','style.css','catalog.js']){
+for(const path of ['app.js','style.css','catalog.js','comments.js','comments-config.js']){
   const response=await fetch(new URL(path,base));
   if(!response.ok)throw new Error('Published asset unavailable: '+path);
   await response.body?.cancel();
