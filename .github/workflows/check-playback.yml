@@ -1,17 +1,17 @@
-name: Native playback diagnostic
+name: Native playback controls diagnostic
 on:
   push:
     branches: [fix/native-playback-20261211]
   workflow_dispatch:
     inputs:
       live_only:
-        description: 'Verify the live site only (requires native playback)'
+        description: Verify the live site only
         type: boolean
         default: false
 permissions:
   contents: read
 jobs:
-  playback:
+  playback-controls:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -22,8 +22,7 @@ jobs:
       - run: npm install --no-save playwright
       - name: Ensure branded Chrome is available
         run: google-chrome --version || npx playwright install --with-deps chrome
-      - name: Run native playback diagnostics
+      - name: Exercise playback controls
         env:
           LIVE_ONLY: ${{ inputs.live_only }}
-        run: node scripts/check-seeking.mjs
-
+        run: node scripts/check-controls.mjs
