@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0b0e"><meta name="description" content="DEEPFOCUS filmes inspirációtár. A mentett történetek, képek és ötletek közös helye.">
+  <title>DEEPFOCUS — Film vault</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0b0e'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%23f5359b' stroke-width='9'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 5 5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="m8 4 13 8L8 20Z"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 8h4m-4 8h4M17 8h4m-4 8h4"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M13 3H5v18h14V9ZM13 3v6h6M8 15h8"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L20 5"/></symbol>
+</defs></svg>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="wordmark" href="./" aria-label="DEEPFOCUS kezdőlap"><span class="brand-symbol"></span>DEEPFOCUS<span class="brand-period">.</span></a>
+    <div class="workspace-label">CREATIVE WORKSPACE</div>
+    <nav aria-label="Videótár navigáció">
+      <button class="nav-item active" data-view="all"><svg><use href="#i-grid"/></svg>Összes videó<span id="allCount">63</span></button>
+      <button class="nav-item" data-view="favorites"><svg><use href="#i-heart"/></svg>Kedvencek<span id="favoritesCount">0</span></button>
+      <button class="nav-item" data-view="ready"><svg><use href="#i-play"/></svg>Saját lejátszó<span id="readyCount">0</span></button>
+    </nav>
+    <div class="sidebar-heading">GYŰJTEMÉNYEK</div>
+    <button class="collection active" data-collection="all"><span class="collection-icon">G</span><span>Golf / cinematic</span><svg><use href="#i-check"/></svg></button>
+    <div class="sidebar-bottom"><span class="avatar">Z</span><div><strong>Zoli</strong><small>Saját inspirációtár</small></div><span class="online-dot" title="Személyes gyűjtemény"></span></div>
+  </aside>
+  <main>
+    <header class="topbar"><div class="breadcrumb">Inspirációtár <span>/</span> <strong>Golf / cinematic</strong></div><button class="secondary-button compact" id="backupButton"><svg><use href="#i-download"/></svg>Mentés</button></header>
+    <section class="intro" aria-labelledby="pageTitle"><div><div class="eyebrow"><span></span> A KÖVETKEZŐ JÓ ÖTLET ITT KEZDŐDIK</div><h1 id="pageTitle">Stay in<br><span>deepfocus.</span></h1><p>Filmek, amik miatt megállsz görgetés közben.<br>A saját vizuális referenciatárad, egy helyen.</p></div><div class="intro-right"><div class="vault-mark" aria-hidden="true"><div></div><span>DF</span></div><div class="archive-stat"><strong id="introCount">63</strong><span>MENTETT<br>INSPIRÁCIÓ</span></div></div></section>
+    <section class="library" aria-label="Mentett videók">
+      <div class="library-title"><div><span class="section-label">THE COLLECTION</span><h2 id="collectionTitle">Golf / cinematic<span class="count-tag" id="filteredCount">63</span></h2></div><button class="primary-button" id="addButton"><svg><use href="#i-plus"/></svg>Új videó</button></div>
+      <div class="toolbar"><div class="filters" role="group" aria-label="Kategóriák"><button class="chip selected" data-filter="all">Mind</button><button class="chip" data-filter="Brandfilm">Brandfilm</button><button class="chip" data-filter="Doku">Doku</button><button class="chip" data-filter="Pályák">Pályák</button><button class="chip" data-filter="Lifestyle">Lifestyle</button><button class="chip" data-filter="Werk">Werk</button></div><div class="search-wrap"><svg><use href="#i-search"/></svg><input id="searchInput" type="search" placeholder="Keresés a videók között" aria-label="Keresés a videók között"><kbd>/</kbd></div></div>
+      <div class="results-row"><span id="resultLabel">63 videó a gyűjteményedben</span><div class="sort-wrap"><label class="sr-only" for="sortSelect">Rendezés</label><select id="sortSelect"><option value="original">Eredeti sorrend</option><option value="title">Név szerint</option><option value="reverse">Fordított sorrend</option></select><span>⌄</span></div></div>
+      <div class="film-grid" id="filmGrid"></div><div class="empty-state" id="emptyState" hidden><svg><use href="#i-search"/></svg><h3>Nincs találat</h3><p>Próbálj másik címet vagy kategóriát.</p><button class="secondary-button" id="resetButton">Szűrés törlése</button></div>
+    </section>
+    <footer><span>DEEPFOCUS <span class="pink">/</span> FILM VAULT</span><span>Save what moves you.</span></footer>
+  </main>
+</div>
+<dialog id="filmDialog" class="film-dialog"><div class="dialog-head"><span class="section-label">SCREENING ROOM</span><button class="icon-button" id="closeFilmButton" aria-label="Videó bezárása"><svg><use href="#i-x"/></svg></button></div><div class="screening-layout"><div class="player-stage" id="playerStage"></div><div class="film-details"><span class="category-label" id="dialogCategory"></span><h2 id="dialogTitle"></h2><div class="dialog-actions"><button class="secondary-button" id="dialogFavoriteButton"><svg><use href="#i-heart"/></svg>Kedvencekhez</button><a class="subtle-link" id="originalLink" target="_blank" rel="noopener noreferrer">Eredeti Instagram-poszt</a></div><label class="note-label" for="noteInput">SAJÁT JEGYZET</label><textarea id="noteInput" placeholder="Mi fogott meg? Fények, ritmus, kameramozgás…" rows="5"></textarea><p class="save-hint" id="noteHint">Automatikusan mentve ezen az eszközön</p><div class="media-import"><h3>Videófájl hozzáadása</h3><p>MP4, MOV vagy WebM fájllal a videó közvetlenül itt, saját lejátszóban nézhető.</p><label class="secondary-button upload-label"><svg><use href="#i-plus"/></svg>Videófájl kiválasztása<input id="filmUpload" type="file" accept="video/*" hidden></label><p class="save-hint">A hozzáadott fájl ezen a böngészőn tárolódik.</p></div></div></div></dialog>
+<dialog id="addDialog" class="add-dialog"><div class="dialog-head"><h2>Új inspiráció</h2><button class="icon-button" id="closeAddButton" aria-label="Ablak bezárása"><svg><use href="#i-x"/></svg></button></div><form id="addForm"><label>Cím<input name="title" required maxlength="160" placeholder="Adj egy beszédes címet"></label><label>Instagram-link<input name="url" type="url" required placeholder="https://www.instagram.com/reel/…"></label><label>Kategória<select name="category"><option>Brandfilm</option><option>Doku</option><option>Pályák</option><option>Lifestyle</option><option>Werk</option></select></label><p class="form-error" id="addError" role="alert"></p><button class="primary-button" type="submit">Hozzáadás a gyűjteményhez</button></form></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="./app.js"></script>
+</body></html>

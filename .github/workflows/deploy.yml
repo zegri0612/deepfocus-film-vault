@@ -1,0 +1,51 @@
+name: Publish DEEPFOCUS Film Vault
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      video_limit:
+        description: 'Public video references to try (pilot 1, all 63)'
+        type: choice
+        options: ['1', '63']
+        default: '1'
+        required: true
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read media request
+        id: request
+        shell: bash
+        run: |
+          if [ '${{ github.event_name }}' = 'workflow_dispatch' ]; then echo 'enabled=true' >> "$GITHUB_OUTPUT"; echo 'limit=${{ inputs.video_limit }}' >> "$GITHUB_OUTPUT"; else echo "enabled=$(jq -r '.enabled // false' media-request.json)" >> "$GITHUB_OUTPUT"; echo "limit=$(jq -r '.limit // 1' media-request.json)" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-python@v5
+        if: github.event_name == 'workflow_dispatch' || steps.request.outputs.enabled == 'true'
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: _site/media
+          key: vault-media-${{ github.run_id }}
+          restore-keys: vault-media-
+      - run: mkdir -p _site && cp index.html app.js catalog.js style.css media-index.json _site/
+      - run: node --input-type=module -e "import {films} from './catalog.js'; import fs from 'node:fs'; fs.writeFileSync('_site/catalog.json', JSON.stringify(films));"
+      - name: Install public importer dependencies
+        if: github.event_name == 'workflow_dispatch' || steps.request.outputs.enabled == 'true'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg && python -m pip install --upgrade 'yt-dlp[default,curl-cffi]'
+      - run: python scripts/import_media.py --limit '${{ steps.request.outputs.limit }}'
+        if: github.event_name == 'workflow_dispatch' || steps.request.outputs.enabled == 'true'
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v4
