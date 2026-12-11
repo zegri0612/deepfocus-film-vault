@@ -1,0 +1,21 @@
+name: Comments API connectivity
+
+on:
+  push:
+    branches:
+      - feat/shared-comments
+
+permissions:
+  contents: read
+
+jobs:
+  connectivity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check API DNS
+        run: |
+          node -e "require('node:dns').lookup('git.chatgpt-team.site', (err, address, family) => { if (err) { console.error(err.code || err.message); process.exit(1); } console.log('git.chatgpt-team.site', address, 'IPv' + family); })"
+      - name: Check API HTTP response
+        run: |
+          curl --max-time 15 --silent --output /dev/null --write-out 'HTTP %{http_code}\n' https://git.chatgpt-team.site/
