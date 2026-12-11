@@ -29,7 +29,6 @@ jobs:
         run: |
           if [ '${{ github.event_name }}' = 'workflow_dispatch' ]; then echo 'enabled=true' >> "$GITHUB_OUTPUT"; echo 'limit=${{ inputs.video_limit }}' >> "$GITHUB_OUTPUT"; else echo "enabled=$(jq -r '.enabled // false' media-request.json)" >> "$GITHUB_OUTPUT"; echo "limit=$(jq -r '.limit // 1' media-request.json)" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-python@v5
-        if: github.event_name == 'workflow_dispatch' || steps.request.outputs.enabled == 'true'
         with:
           python-version: '3.12'
       - uses: actions/cache@v4
@@ -39,6 +38,8 @@ jobs:
           restore-keys: vault-media-
       - run: mkdir -p _site && cp index.html app.js catalog.js style.css media-index.json _site/
       - run: node --input-type=module -e "import {films} from './catalog.js'; import fs from 'node:fs'; fs.writeFileSync('_site/catalog.json', JSON.stringify(films));"
+      - name: Rebuild media index from validated cache
+        run: python scripts/import_media.py --index-only
       - name: Install public importer dependencies
         if: github.event_name == 'workflow_dispatch' || steps.request.outputs.enabled == 'true'
         run: sudo apt-get update && sudo apt-get install -y ffmpeg && python -m pip install --upgrade 'yt-dlp[default,curl-cffi]'
@@ -49,3 +50,4 @@ jobs:
         with:
           path: _site
       - uses: actions/deploy-pages@v4
+

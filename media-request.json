@@ -1,1 +1,5 @@
-{"enabled":false,"limit":1,"requested_at":"initial"}
+{
+  "enabled": true,
+  "limit": 1,
+  "requested_at": "2026-12-11-pilot-1"
+}
