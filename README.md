@@ -1,14 +1,15 @@
 # DEEPFOCUS Film Vault
 
-Black and magenta gallery of 63 original Instagram references. Native browser playback is available only for validated media included in the published `media-index.json`, or for a video the visitor adds locally.
+**Live gallery:** [zegri0612.github.io/deepfocus-film-vault](https://zegri0612.github.io/deepfocus-film-vault/)
 
-## Publish
+Explore 63 original golf video references in a black and magenta gallery. **62 references have validated native playback** across 70 separate MP4 clips, including carousel entries. The remaining reference, *A beginner’s guide* (`De2GQjvSTC_`), returned no video in the anonymous public response and currently has no local playback file.
 
-Use this directory as the root of a dedicated GitHub repository. Push to `main` for Pages deployment. In repository Settings → Pages, set the source to **GitHub Actions**. The first deployment skips video downloads.
+Open a reference and choose **Play** to watch its verified video on this site. Carousel clips stay separate and have previous/next controls. The original Instagram source is available through the explicit source link.
 
-Run **Import reference videos** manually to try one public reference by default; select 63 to attempt the full collection. Public availability is unpredictable. Only MP4 files verified with `ffprobe` are added to the published player index. This cannot guarantee all references are playable.
+## Deployment and imports
 
-## Local-only features
+The GitHub Actions workflow **Publish DEEPFOCUS Film Vault** publishes site changes. Its `video_limit` input lets an operator try 1 reference or all 63. A deployment is blocked before publishing if fewer than 62 references have validated local media, protecting the current live gallery if its temporary cache is unavailable. Imports use public anonymous access; availability can change.
 
-Favorites, notes, custom references, uploaded video files, and backup export are stored in the visitor's browser. Uploaded video files are not sent to the site. Instagram embed previews require Instagram access and may be blocked.
+## Browser-local features
 
+Favorites, notes, custom references, uploaded video files, and backup exports are stored in the visitor’s browser and are not shared with other visitors. Uploaded files are not sent to the site.

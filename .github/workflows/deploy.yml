@@ -58,6 +58,9 @@ jobs:
         run: python -m pip install --upgrade --pre 'yt-dlp[default,curl-cffi]'
       - run: python scripts/import_media.py --limit '${{ steps.request.outputs.limit }}'
         if: github.event_name == 'workflow_dispatch' || steps.request.outputs.enabled == 'true'
+      - name: Require 62 validated playable references
+        run: |
+          node --input-type=module -e "import fs from 'node:fs'; const n=Object.keys(JSON.parse(fs.readFileSync('_site/media-index.json','utf8'))).length; if(n<62) throw new Error('Refusing to publish: only '+n+' validated playable references (minimum 62).'); console.log('Validated playable references:',n);"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -68,6 +71,7 @@ jobs:
         env:
           SITE_URL: ${{ steps.deployment.outputs.page_url }}
         run: node scripts/verify-published.mjs
+
 
 
 
