@@ -116,6 +116,11 @@ try {
   const tomiText = `${marker}-tomi`;
   await first.locator('#comment-tomi').fill(tomiText);
   await first.waitForFunction(() => document.querySelector('#comment-status-tomi')?.textContent === 'Mentve', null, { timeout: 15000 });
+  await first.locator('#closeFilmButton').click();
+  await first.locator('#filmDialog').waitFor({ state: 'hidden' });
+  await first.locator(`article[data-id="${probeFilm}"] .card-open`).click();
+  await first.locator('#comment-tomi:not([disabled])').waitFor({ timeout: 10000 });
+  if (await first.locator('#comment-tomi').inputValue() !== tomiText) throw new Error('Saved field did not restore enabled with its value after close/reopen');
   await second.waitForFunction(value => document.querySelector('#comment-tomi')?.value === value, tomiText, { timeout: 15000 });
 
   const zoliText = `${marker}-zoli`;
@@ -123,6 +128,23 @@ try {
   await first.waitForFunction(() => document.querySelector('#comment-status-zoli')?.textContent === 'Mentve', null, { timeout: 15000 });
   await second.waitForFunction(value => document.querySelector('#comment-zoli')?.value === value, zoliText, { timeout: 15000 });
   if (await second.locator('#comment-tomi').inputValue() !== tomiText) throw new Error('Independent Tomi field changed when Zoli was saved');
+
+  const blockedZoli = `**/api/comments/${probeFilm}/zoli`;
+  await first.route(blockedZoli, route => route.request().method() === 'PUT' ? route.abort() : route.continue());
+  await first.locator('#comment-zoli').fill('');
+  await first.waitForFunction(() => /hiba/i.test(document.querySelector('#comment-status-zoli')?.textContent || ''), null, { timeout: 15000 });
+  if (await first.locator('#comment-zoli').inputValue() !== '') throw new Error('Offline clear draft was not retained before reload');
+  await first.reload({ waitUntil: 'domcontentloaded' });
+  await first.locator(`article[data-id="${probeFilm}"] .card-open`).click();
+  await first.locator('#comment-zoli:not([disabled])').waitFor({ timeout: 20000 });
+  await first.waitForFunction(() => /hiba/i.test(document.querySelector('#comment-status-zoli')?.textContent || ''), null, { timeout: 15000 });
+  if (await first.locator('#comment-zoli').inputValue() !== '') throw new Error('Empty unsaved clear draft was lost on reload');
+  const retryClear = first.locator('#comment-zoli').locator('..').locator('.comment-conflict-controls button').nth(1);
+  if (!await retryClear.isVisible()) throw new Error('Reloaded offline clear draft has no visible retry control');
+  await first.unroute(blockedZoli);
+  await retryClear.click();
+  await first.waitForFunction(() => document.querySelector('#comment-status-zoli')?.textContent === 'Mentve', null, { timeout: 15000 });
+  if ((await api(probeFilm)).comments?.zoli?.text !== '') throw new Error('Explicit retry did not persist the cleared field');
 
   // Hold the second context's debounce so the competing real API write has a deterministic stale revision.
   await second.evaluate(() => {
@@ -152,7 +174,7 @@ try {
   if (latest.comments?.adriam?.text !== losingDraft) throw new Error('Explicit retry did not save the preserved draft against the latest revision');
 
   if (observedErrors.length) throw new Error(`Candidate page errors: ${observedErrors.join('; ')}`);
-  console.log(JSON.stringify({ ok: true, probeFilm, contexts: 2, verified: ['three labels and heading', 'favorites nav absent', 'legacy text stays local', 'independent shared saves/read', '409 keeps winner until explicit retry'] }));
+  console.log(JSON.stringify({ ok: true, probeFilm, contexts: 2, verified: ['three labels and heading', 'favorites nav absent', 'legacy text stays local', 'close/reopen restores saved field', 'offline empty draft survives reload with retry', 'independent shared saves/read', '409 keeps winner until explicit retry'] }));
 } finally {
   try { const token = await newToken(); await clearProbe(token); } finally {
     await Promise.all(contexts.map(context => context.close()));

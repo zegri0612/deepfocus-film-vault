@@ -21,7 +21,11 @@ function readDrafts() {
 }
 function saveDraft(film, person, text) {
   const drafts = readDrafts(), key = `${film}/${person}`;
-  if (text) drafts[key] = text; else delete drafts[key];
+  drafts[key] = String(text);
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(drafts)); } catch {}
+}
+function clearDraft(film, person) {
+  const drafts = readDrafts(); delete drafts[`${film}/${person}`];
   try { localStorage.setItem(DRAFT_KEY, JSON.stringify(drafts)); } catch {}
 }
 function fieldEls(person) {
@@ -42,7 +46,7 @@ function fieldEls(person) {
 }
 function slotFor(film, person) {
   const key = `${film}/${person}`;
-  if (!slots.has(key)) slots.set(key, { key, film, person, revision: 0, saved: '', draft: '', timer: null, writing: false, conflict: null, loaded: false, els: fieldEls(person) });
+  if (!slots.has(key)) slots.set(key, { key, film, person, revision: 0, saved: '', draft: '', timer: null, writing: false, conflict: null, failed: false, loaded: false, els: fieldEls(person) });
   return slots.get(key);
 }
 function visible(s, gen) { return generation === gen && activeFilm === s.film && fields.get(s.person) === s; }
@@ -95,30 +99,33 @@ function schedule(s, gen, delay = 600) {
   s.timer = setTimeout(() => { s.timer = null; void drain(s, gen); }, delay);
 }
 async function drain(s, gen) {
-  if (!s.loaded || s.writing || s.conflict || s.draft === s.saved) return;
+  if (!s.loaded || s.writing || s.conflict || s.failed || s.draft === s.saved) return;
   s.writing = true;
   const sending = s.draft;
+  let succeeded = false;
   say(s, 'Mentés folyamatban…', gen);
   try {
     const result = await request(`/api/comments/${encodeURIComponent(s.film)}/${s.person}`, {
       method: 'PUT', body: JSON.stringify({ text: sending, revision: s.revision })
     });
-    s.revision = Number(result.revision) || 0; s.saved = String(result.text ?? sending);
-    if (s.draft === sending) { s.draft = s.saved; saveDraft(s.film, s.person, ''); }
+    s.revision = Number(result.revision) || 0; s.saved = String(result.text ?? sending); s.failed = false; succeeded = true;
+    if (s.draft === sending) { s.draft = s.saved; clearDraft(s.film, s.person); }
     if (visible(s, gen)) { s.els.controls.hidden = true; say(s, 'Mentve', gen); }
   } catch (error) {
     if (error.status === 409 && error.data?.current) {
       s.conflict = error.data.current;
+      s.failed = false;
       s.revision = Number(s.conflict.revision) || s.revision;
       if (visible(s, gen)) { s.els.controls.hidden = false; say(s, 'Ütközés: valaki közben módosította. Válassz verziót.', gen); }
     } else {
+      s.failed = true;
       saveDraft(s.film, s.person, s.draft);
       say(s, 'Mentési hiba. A piszkozat ezen az eszközön megmaradt.', gen);
       if (visible(s, gen)) { s.els.controls.hidden = false; s.els.useServer.hidden = true; s.els.retryOwn.hidden = false; }
     }
   } finally {
     s.writing = false;
-    if (s.draft !== s.saved && !s.conflict) {
+    if (succeeded && s.draft !== s.saved && !s.conflict) {
       if (visible(s, gen)) schedule(s, gen, 0); else void drain(s, gen);
     }
   }
@@ -147,12 +154,13 @@ async function refresh(film, gen, initial = false) {
         say(s, '', gen);
       } else if (s.draft === s.saved && !s.writing) {
         s.revision = Number(item.revision) || 0; s.saved = String(item.text || ''); s.draft = s.saved; display(s, s.saved, gen);
+        say(s, '', gen);
       }
     }
   } catch (error) {
     if (error.name === 'AbortError' || generation !== gen || activeFilm !== film) return;
     if (!initial) return;
-    for (const person of PEOPLE) { const s = fields.get(person); if (!s) continue; s.els.input.disabled = true; say(s, 'Betöltés sikertelen.', gen); }
+    for (const person of PEOPLE) { const s = fields.get(person); if (!s) continue; if (!s.loaded) s.els.input.disabled = true; say(s, 'Betöltés sikertelen.', gen); }
     const retry = document.createElement('button'); retry.type = 'button'; retry.className = 'secondary-button comment-load-retry'; retry.textContent = 'Újrapróbálás';
     const first = fields.get(PEOPLE[0]);
     if (first && !first.els.controls.parentElement.querySelector('.comment-load-retry')) {
@@ -166,18 +174,19 @@ function install(person) {
   els.input.dataset.commentsBound = '1'; els.input.maxLength = MAX_LENGTH;
   els.input.addEventListener('input', () => {
     const s = fields.get(person); if (!s || s.film !== activeFilm || !s.loaded) return;
-    s.draft = els.input.value.slice(0, MAX_LENGTH); saveDraft(s.film, person, s.draft);
-    els.controls.hidden = true; els.useServer.hidden = false; els.retryOwn.hidden = false;
+    s.draft = els.input.value.slice(0, MAX_LENGTH); s.failed = false; saveDraft(s.film, person, s.draft);
+    els.controls.hidden = !s.conflict; els.useServer.hidden = !s.conflict; els.retryOwn.hidden = false;
     schedule(s, generation);
   });
   els.useServer.addEventListener('click', () => {
     const s = fields.get(person); if (!s?.conflict) return;
-    s.saved = String(s.conflict.text || ''); s.draft = s.saved; s.revision = Number(s.conflict.revision) || 0; s.conflict = null;
-    saveDraft(s.film, person, ''); display(s, s.saved, generation); els.controls.hidden = true; say(s, 'Szerververzió betöltve.', generation);
+    s.saved = String(s.conflict.text || ''); s.draft = s.saved; s.revision = Number(s.conflict.revision) || 0; s.conflict = null; s.failed = false;
+    clearDraft(s.film, person); display(s, s.saved, generation); els.controls.hidden = true; say(s, 'Szerververzió betöltve.', generation);
   });
   els.retryOwn.addEventListener('click', () => {
     const s = fields.get(person); if (!s) return;
     if (s.conflict) { s.saved = String(s.conflict.text || ''); s.revision = Number(s.conflict.revision) || 0; s.conflict = null; }
+    s.failed = false;
     els.controls.hidden = true; schedule(s, generation, 0);
   });
   fields.set(person, null);
@@ -189,13 +198,21 @@ export function openComments(film, legacyText = '') {
   const gen = generation;
   const legacy = document.querySelector('#legacyComment'), legacyTextEl = document.querySelector('#legacyCommentText');
   legacyTextEl.textContent = legacyText || ''; legacy.hidden = !legacyText;
-  for (const person of PEOPLE) { const s = slotFor(activeFilm, person); fields.set(person, s); s.els.input.disabled = true; s.els.input.value = ''; s.els.controls.hidden = true; say(s, COMMENTS_ENDPOINT ? 'Betöltés…' : 'A közös hozzászólások szolgáltatása még nincs beállítva.', gen); }
+  for (const person of PEOPLE) {
+    const s = slotFor(activeFilm, person); fields.set(person, s);
+    s.els.input.disabled = !s.loaded;
+    s.els.input.value = s.loaded ? s.draft : '';
+    s.els.controls.hidden = !(s.conflict || s.failed);
+    s.els.useServer.hidden = !s.conflict;
+    s.els.retryOwn.hidden = !(s.conflict || s.failed);
+    say(s, s.conflict ? 'Ütközés: valaki közben módosította. Válassz verziót.' : s.failed ? 'Mentési hiba. A piszkozat ezen az eszközön megmaradt.' : COMMENTS_ENDPOINT ? 'Betöltés…' : 'A közös hozzászólások szolgáltatása még nincs beállítva.', gen);
+  }
   void refresh(activeFilm, gen, true);
   if (COMMENTS_ENDPOINT) pollTimer = setInterval(() => { if (!document.hidden) void refresh(activeFilm, generation); }, 10000);
 }
 export function closeComments() {
   const oldGen = generation; clearInterval(pollTimer); pollTimer = null; loadController?.abort(); loadController = null;
-  for (const s of fields.values()) { clearTimeout(s.timer); s.timer = null; if (s.loaded && s.draft !== s.saved) void drain(s, oldGen); }
+  for (const s of fields.values()) { clearTimeout(s.timer); s.timer = null; if (s.loaded && !s.failed && s.draft !== s.saved) void drain(s, oldGen); }
   generation++; activeFilm = null; fields.clear();
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && activeFilm && COMMENTS_ENDPOINT) void refresh(activeFilm, generation); });
