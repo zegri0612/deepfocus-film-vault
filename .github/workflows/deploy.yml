@@ -23,11 +23,22 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - name: Read media request
         id: request
         shell: bash
         run: |
-          if [ '${{ github.event_name }}' = 'workflow_dispatch' ]; then echo 'enabled=true' >> "$GITHUB_OUTPUT"; echo 'limit=${{ inputs.video_limit }}' >> "$GITHUB_OUTPUT"; else echo "enabled=$(jq -r '.enabled // false' media-request.json)" >> "$GITHUB_OUTPUT"; echo "limit=$(jq -r '.limit // 1' media-request.json)" >> "$GITHUB_OUTPUT"; fi
+          if [ '${{ github.event_name }}' = 'workflow_dispatch' ]; then
+            echo 'enabled=true' >> "$GITHUB_OUTPUT"
+            echo 'limit=${{ inputs.video_limit }}' >> "$GITHUB_OUTPUT"
+          elif git diff --name-only HEAD^ HEAD -- media-request.json | grep -q '^media-request.json$'; then
+            echo "enabled=$(jq -r '.enabled // false' media-request.json)" >> "$GITHUB_OUTPUT"
+            echo "limit=$(jq -r '.limit // 1' media-request.json)" >> "$GITHUB_OUTPUT"
+          else
+            echo 'enabled=false' >> "$GITHUB_OUTPUT"
+            echo 'limit=1' >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -57,6 +68,7 @@ jobs:
         env:
           SITE_URL: ${{ steps.deployment.outputs.page_url }}
         run: node scripts/verify-published.mjs
+
 
 
 
