@@ -13,7 +13,7 @@ permissions:
 jobs:
   playback:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,5 +24,6 @@ jobs:
         run: google-chrome --version || npx playwright install --with-deps chrome
       - name: Run native playback diagnostics
         env:
-          LIVE_ONLY: 'true'
-        run: node scripts/check-playback.mjs
+          LIVE_ONLY: ${{ inputs.live_only }}
+        run: node scripts/check-seeking.mjs
+
