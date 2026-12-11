@@ -38,11 +38,13 @@ jobs:
           restore-keys: vault-media-
       - run: mkdir -p _site && cp index.html app.js catalog.js style.css media-index.json _site/
       - run: node --input-type=module -e "import {films} from './catalog.js'; import fs from 'node:fs'; fs.writeFileSync('_site/catalog.json', JSON.stringify(films));"
+      - name: Install video validation tools
+        run: command -v ffprobe >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
       - name: Rebuild media index from validated cache
         run: python scripts/import_media.py --index-only
       - name: Install public importer dependencies
         if: github.event_name == 'workflow_dispatch' || steps.request.outputs.enabled == 'true'
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg && python -m pip install --upgrade 'yt-dlp[default,curl-cffi]'
+        run: python -m pip install --upgrade 'yt-dlp[default,curl-cffi]'
       - run: python scripts/import_media.py --limit '${{ steps.request.outputs.limit }}'
         if: github.event_name == 'workflow_dispatch' || steps.request.outputs.enabled == 'true'
       - uses: actions/configure-pages@v5
@@ -55,4 +57,5 @@ jobs:
         env:
           SITE_URL: ${{ steps.deployment.outputs.page_url }}
         run: node scripts/verify-published.mjs
+
 
