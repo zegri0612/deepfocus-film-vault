@@ -16,3 +16,5 @@
 
 .comment-conflict-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.comment-conflict-controls button,.comment-load-retry{min-height:34px;padding:7px 10px;font-size:12px}.comment-load-retry{margin-top:8px}
 
+
+.fullscreen-toolbar{width:min(100%,560px);display:flex;justify-content:flex-end;align-items:center}.fullscreen-button{min-width:44px;min-height:44px;padding:8px 12px}.fullscreen-button svg{width:19px;height:19px}.native-video-wrap:fullscreen{width:100vw;height:100vh;max-height:100vh;overflow:auto;display:flex;align-items:center;justify-content:center;gap:12px;padding:18px;background:#050506;color:var(--text)}.native-video-wrap:fullscreen video{width:auto;height:auto;max-width:100%;max-height:calc(100vh - 230px);object-fit:contain}.native-video-wrap:fullscreen .clip-controls,.native-video-wrap:fullscreen .playback-controls,.native-video-wrap:fullscreen .fullscreen-toolbar{flex-shrink:0}@media(max-width:600px){.native-video-wrap:fullscreen{max-height:100vh;padding:10px}.native-video-wrap:fullscreen video{max-height:calc(100vh - 245px)}}

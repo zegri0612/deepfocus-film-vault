@@ -1,0 +1,24 @@
+name: Fullscreen controls check
+on:
+  push:
+    branches: [feat/fullscreen-controls-20261211]
+    paths:
+      - .github/workflows/test-fullscreen.yml
+      - scripts/test-fullscreen.mjs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fullscreen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - name: Ensure branded Chrome is available
+        run: google-chrome --version || npx playwright install --with-deps chrome
+      - name: Verify fullscreen playback controls
+        run: node scripts/test-fullscreen.mjs
