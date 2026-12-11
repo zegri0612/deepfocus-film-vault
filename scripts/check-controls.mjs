@@ -5,13 +5,13 @@ import path from 'node:path';
 const live='https://zegri0612.github.io/deepfocus-film-vault/';
 const diagnostics={liveOnly:process.env.LIVE_ONLY==='true'||process.env.LIVE_ONLY==='1',runs:[],pageErrors:[]};
 const browser=await chromium.launch({channel:'chrome',headless:true});const page=await browser.newPage();page.on('pageerror',e=>diagnostics.pageErrors.push(String(e).slice(0,250)));
-async function open(id){diagnostics.phase='open '+id;await page.locator(`article[data-id="${id}"] .card-open`).focus({timeout:15000});await page.keyboard.press('Enter');await page.locator('#filmDialog[open]').waitFor({timeout:15000});return page.locator('#playerStage video')}
+async function open(id){diagnostics.phase='open '+id;await page.locator(`article[data-id="${id}"] .card-open`).click({timeout:15000});await page.locator('#filmDialog[open]').waitFor({timeout:15000});return page.locator('#playerStage video')}
 async function advance(v,from,d=3000){await page.waitForFunction(({from,d})=>{const v=document.querySelector('#playerStage video');return v&&v.currentTime>=from+d}, {from,d},{timeout:12000})}
 async function run(label){
  await page.goto(page.url().startsWith('http://127.')?page.url():live,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>+document.querySelector('#readyCount')?.textContent>0,{timeout:15000});
  let v=await open('Dgu6DbUvCsV');await page.waitForFunction(()=>document.querySelector('#playerStage video')?.currentSrc,{timeout:15000});
- if(await v.evaluate(x=>x.paused))await page.locator('.playback-toggle').click();await advance(v,await v.evaluate(x=>x.currentTime),1);
+ if(await v.evaluate(x=>x.muted||x.volume<=0))throw Error('Card click did not start with sound enabled');if(await v.evaluate(x=>x.paused))throw Error('Card click did not start playback');await advance(v,await v.evaluate(x=>x.currentTime),1);
  await page.locator('.playback-toggle').click();if(!await v.evaluate(x=>x.paused))throw Error('Pause button failed');
  await page.locator('.playback-toggle').click();await advance(v,await v.evaluate(x=>x.currentTime),1);
  await page.locator('#closeFilmButton').click();
@@ -19,7 +19,7 @@ async function run(label){
  const seek=page.locator('input[aria-label="Videó tekerése"]');await seek.waitFor();diagnostics.phase='seek ready';await page.waitForFunction(()=>!document.querySelector('input[aria-label="Videó tekerése"]')?.disabled,null,{timeout:15000});
  const doSeeks=async(mode)=>{for(const pct of ['70','20']){diagnostics.phase=mode+' seek '+pct+'%';const box=await seek.boundingBox();await page.mouse.click(box.x+box.width*(Number(pct)/100),box.y+box.height/2);await page.waitForFunction(p=>{const x=document.querySelector('#playerStage video');return x&&Math.abs(x.currentTime-x.duration*Number(p)/100)<2},pct,{timeout:10000});await advance(v,await v.evaluate(x=>x.currentTime),3)}};
  await advance(v,await v.evaluate(x=>x.currentTime),10);
- await doSeeks('muted');diagnostics.phase='unmute';await page.locator('.playback-sound').click();if(await v.evaluate(x=>x.muted))throw Error('Unmute button failed');await doSeeks('unmuted');
+ diagnostics.phase='mute';await page.locator('.playback-sound').click();if(!await v.evaluate(x=>x.muted))throw Error('Mute button failed');await doSeeks('muted');diagnostics.phase='unmute';await page.locator('.playback-sound').click();if(await v.evaluate(x=>x.muted))throw Error('Unmute button failed');await doSeeks('unmuted');
  const before=await v.evaluate(x=>({time:x.currentTime,paused:x.paused,muted:x.muted}));
  const nav=page.locator('.clip-controls button');diagnostics.phase='next clip';let prior=await v.evaluate(x=>x.currentSrc);await nav.last().click();await page.waitForFunction(prev=>{const x=document.querySelector('#playerStage video');return x&&x.currentSrc!==prev&&x.currentTime>.1},prior,{timeout:15000});await page.waitForFunction(()=>document.querySelector('.clip-count')?.textContent?.startsWith('2 /'),null,{timeout:5000});
  diagnostics.phase='previous clip';prior=await v.evaluate(x=>x.currentSrc);await nav.first().click();await page.waitForFunction(prev=>{const x=document.querySelector('#playerStage video');return x&&x.currentSrc!==prev&&x.currentTime>.1},prior,{timeout:15000});await page.waitForFunction(()=>document.querySelector('.clip-count')?.textContent?.startsWith('1 /'),null,{timeout:5000});
