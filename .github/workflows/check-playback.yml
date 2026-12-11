@@ -1,0 +1,28 @@
+name: Native playback diagnostic
+on:
+  push:
+    branches: [fix/native-playback-20261211]
+  workflow_dispatch:
+    inputs:
+      live_only:
+        description: 'Verify the live site only (requires native playback)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  playback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - name: Ensure branded Chrome is available
+        run: google-chrome --version || npx playwright install --with-deps chrome
+      - name: Run native playback diagnostics
+        env:
+          LIVE_ONLY: ${{ inputs.live_only }}
+        run: node scripts/check-playback.mjs
