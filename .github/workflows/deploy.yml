@@ -47,7 +47,7 @@ jobs:
           path: _site/media
           key: vault-media-${{ github.run_id }}
           restore-keys: vault-media-
-      - run: mkdir -p _site && cp index.html app.js catalog.js style.css media-index.json _site/
+      - run: mkdir -p _site && cp index.html app.js catalog.js style.css media-index.json comments.js comments-config.js _site/
       - run: node --input-type=module -e "import {films} from './catalog.js'; import fs from 'node:fs'; fs.writeFileSync('_site/catalog.json', JSON.stringify(films));"
       - name: Install video validation tools
         run: command -v ffprobe >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
