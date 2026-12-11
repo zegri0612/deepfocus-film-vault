@@ -4,7 +4,6 @@ export const films = [
 ['DgfY0cthwYP','No. 17 — Fox Chapel Golf Club','Pályák'],
 ['C1AeeeCveRI','When the Monday is Mondaying','Lifestyle'],
 ['DdswrzMRoTD','Never doubt the vision — Titleist','Brandfilm'],
-['De2GQjvSTC_','A beginner’s guide','Lifestyle'],
 ['DfU-o3WgqLo','HOW WE FILMED — GOLF','Werk'],
 ['DgS0gNjxoZ8','New spots for Titleist — 3 of 5 scenes','Brandfilm'],
 ['DgrQDlZxT3T','New spots for Titleist — film reference','Brandfilm'],
@@ -61,5 +60,4 @@ export const films = [
 ['DfaPxvkMQI6','SWING CLEAN. DRAW©.','Brandfilm'],
 ['DQZ_gMxgGWL','Golden light — Verbier, Switzerland','Lifestyle'],
 ['Df7jnyTgBQG','FETTLE — a short golf documentary','Doku'],
-['DgaaqhsgU3I','Velem együtt — MEA CULPA','Brandfilm']
 ].map(([id,title,category],index)=>({id,title,category,index:index+1,url:`https://www.instagram.com/p/${id}/`}));

@@ -11,7 +11,7 @@ const response=await fetch(new URL('media-index.json?verify='+Date.now(),base));
 if(!response.ok)throw new Error('Published media index unavailable');
 const index=await response.json();
 const ids=Object.keys(index);
-if(ids.length<62)throw new Error('Expected at least 62 playable references; found '+ids.length);
+if(ids.length<61)throw new Error('Expected at least 61 playable references; found '+ids.length);
 const clipList=entry=>entry.clips?.length?entry.clips:[{video:entry.video}];
 const totalClips=ids.reduce((sum,id)=>sum+clipList(index[id]).length,0);
 console.log('Verified published URL:',base);

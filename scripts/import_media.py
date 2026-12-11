@@ -63,7 +63,7 @@ def import_one(film):
   for temp in raw.glob(code+'-'+token+'-*-validated.mp4'):temp.unlink(missing_ok=True)
 
 if not a.index_only:
- pending=[f for f in films[:max(1,min(63,a.limit))] if f['id'] not in index]
+ pending=[f for f in films[:max(1,min(len(films),a.limit))] if f['id'] not in index]
  with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
   for future in concurrent.futures.as_completed([pool.submit(import_one,f) for f in pending]):
    code,record,error=future.result()

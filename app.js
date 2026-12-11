@@ -1,4 +1,4 @@
-import {films as originals} from './catalog.js';
+import {films as originals} from './catalog.js?v=20261211-collection61';
 const $=s=>document.querySelector(s);
 const stateKey='deepfocus-vault-v1';
 let saved;try{saved=JSON.parse(localStorage.getItem(stateKey)||'{}')}catch{saved={}}
